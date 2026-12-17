@@ -1,0 +1,92 @@
+const DEFAULT_METRICS = {
+  saju_visits: 0,
+  saju_readings: 0,
+  saju_shares: 0,
+  saju_upsell: 0,
+  saju_revenue_krw: 0,
+  feedback: []
+};
+
+const memStore = globalThis.__sajuMemStore || { ...DEFAULT_METRICS, feedback: [] };
+globalThis.__sajuMemStore = memStore;
+
+function getRedisConfig() {
+  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token) return null;
+  return { url: url.replace(/\/$/, ""), token };
+}
+
+async function redisCmd(cfg, ...args) {
+  const res = await fetch(cfg.url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${cfg.token}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(args)
+  });
+  if (!res.ok) throw new Error(`Redis error ${res.status}`);
+  const data = await res.json();
+  return data.result;
+}
+
+export async function incrMetric(key, by = 1) {
+  const cfg = getRedisConfig();
+  if (!cfg) {
+    memStore[key] = (Number(memStore[key]) || 0) + by;
+    return { storage: "memory", value: memStore[key] };
+  }
+  const value = await redisCmd(cfg, "HINCRBY", "saju:metrics", key, by);
+  return { storage: "redis", value: Number(value) };
+}
+
+export async function getMetrics() {
+  const cfg = getRedisConfig();
+  if (!cfg) {
+    return { storage: "memory", ...memStore };
+  }
+  const raw = await redisCmd(cfg, "HGETALL", "saju:metrics");
+  const fbRaw = await redisCmd(cfg, "LRANGE", "saju:feedback", 0, 19);
+  const out = { ...DEFAULT_METRICS, feedback: [] };
+  if (Array.isArray(raw)) {
+    for (let i = 0; i < raw.length; i += 2) {
+      out[raw[i]] = Number(raw[i + 1]) || 0;
+    }
+  }
+  if (Array.isArray(fbRaw)) {
+    out.feedback = fbRaw.map((item) => {
+      try { return JSON.parse(item); } catch { return { time: "", text: String(item) }; }
+    });
+  }
+  return { storage: "redis", ...out };
+}
+
+export async function addFeedback(entry) {
+  const cfg = getRedisConfig();
+  if (!cfg) {
+    memStore.feedback.unshift(entry);
+    memStore.feedback = memStore.feedback.slice(0, 20);
+    return { storage: "memory", feedback: memStore.feedback };
+  }
+  await redisCmd(cfg, "LPUSH", "saju:feedback", JSON.stringify(entry));
+  await redisCmd(cfg, "LTRIM", "saju:feedback", 0, 19);
+  const metrics = await getMetrics();
+  return { storage: "redis", feedback: metrics.feedback };
+}
+
+export async function resetMetrics() {
+  const cfg = getRedisConfig();
+  if (!cfg) {
+    Object.assign(memStore, {
+      saju_visits: 0,
+      saju_readings: 0,
+      saju_shares: 0,
+      saju_upsell: 0,
+      saju_revenue_krw: 0
+    });
+    return { storage: "memory" };
+  }
+  await redisCmd(cfg, "DEL", "saju:metrics");
+  return { storage: "redis" };
+}
