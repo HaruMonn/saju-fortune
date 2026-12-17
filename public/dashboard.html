@@ -212,7 +212,15 @@
     </div>
   </header>
 
-  <main class="grid">
+  <section class="card" id="lock-card" style="max-width:440px;margin:20px auto;">
+    <h2 class="card-title">🔒 관리자 전용 대시보드</h2>
+    <label for="admin-key-inp">비밀번호를 입력해 주세요</label>
+    <input id="admin-key-inp" type="password" placeholder="Vercel DASHBOARD_KEY 입력" onkeydown="if(event.key==='Enter')unlockDash()">
+    <button class="btn btn-primary" style="width:100%;margin-top:12px;" onclick="unlockDash()">대시보드 열기</button>
+    <div id="lock-err" class="sub" style="color:var(--accent);margin-top:8px;"></div>
+  </section>
+
+  <main class="grid" id="dash-main" style="display:none;">
     <section class="card">
       <h2 class="card-title">실시간 수익 · 퍼널 측정 <span class="pill" id="storage-badge">목표 10,000원/일</span></h2>
       <div class="goal-wrap">
@@ -255,6 +263,7 @@
 </div>
 
 <script>
+let adminKey = sessionStorage.getItem("saju_admin_key") || "";
 let currentMetrics = {
   saju_visits: 0,
   saju_readings: 0,
@@ -264,21 +273,66 @@ let currentMetrics = {
   feedback: []
 };
 
-async function fetchMetrics() {
+function authHeaders(extra = {}) {
+  return { ...extra, "x-admin-key": adminKey };
+}
+
+function showLock(msg = "") {
+  document.getElementById("lock-card").style.display = "block";
+  document.getElementById("dash-main").style.display = "none";
+  document.getElementById("lock-err").textContent = msg;
+}
+
+function showDash() {
+  document.getElementById("lock-card").style.display = "none";
+  document.getElementById("dash-main").style.display = "grid";
+  document.getElementById("lock-err").textContent = "";
+}
+
+async function unlockDash() {
+  const inp = document.getElementById("admin-key-inp");
+  const val = (inp.value || "").trim();
+  if (!val) {
+    showLock("비밀번호를 입력해 주세요.");
+    return;
+  }
+  adminKey = val;
+  const ok = await fetchMetrics(true);
+  if (ok) {
+    sessionStorage.setItem("saju_admin_key", adminKey);
+    showDash();
+  }
+}
+
+async function fetchMetrics(fromUnlock = false) {
+  if (!adminKey) {
+    showLock();
+    return false;
+  }
   try {
-    const res = await fetch("/api/metrics");
-    if (res.ok) {
-      currentMetrics = await res.json();
+    const res = await fetch("/api/metrics", { headers: authHeaders() });
+    const data = await res.json();
+    if (!res.ok) {
+      sessionStorage.removeItem("saju_admin_key");
+      adminKey = "";
+      showLock(fromUnlock ? (data.error || "비밀번호가 맞지 않습니다.") : "");
+      return false;
     }
-  } catch (e) {}
-  renderDash();
+    currentMetrics = data;
+    showDash();
+    renderDash();
+    return true;
+  } catch (e) {
+    if (fromUnlock) showLock("네트워크 오류가 발생했어요.");
+    return false;
+  }
 }
 
 async function addTestRevenue(amt) {
   try {
     const res = await fetch("/api/metrics", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: authHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ action: "revenue", amount: amt })
     });
     if (res.ok) currentMetrics = await res.json();
@@ -290,7 +344,7 @@ async function resetMetrics() {
   try {
     const res = await fetch("/api/metrics", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: authHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ action: "reset" })
     });
     if (res.ok) currentMetrics = await res.json();
@@ -305,7 +359,7 @@ async function saveFeedback() {
   try {
     const res = await fetch("/api/metrics", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: authHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ action: "feedback", text: txt })
     });
     if (res.ok) currentMetrics = await res.json();
@@ -346,8 +400,8 @@ function renderDash() {
     `).join("");
   }
 }
-fetchMetrics();
-setInterval(fetchMetrics, 15000);
+fetchMetrics(false);
+setInterval(() => { if (adminKey) fetchMetrics(false); }, 15000);
 </script>
 </body>
 </html>

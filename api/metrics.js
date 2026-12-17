@@ -1,6 +1,15 @@
 import { addFeedback, getMetrics, incrMetric, resetMetrics } from "./_store.js";
 
 export default async function handler(req, res) {
+  const adminKey = process.env.DASHBOARD_KEY;
+  if (!adminKey) {
+    return res.status(401).json({ ok: false, needs_setup: true, error: "DASHBOARD_KEY 환경변수를 먼저 설정해 주세요." });
+  }
+  const provided = req.headers["x-admin-key"] || req.query?.key || "";
+  if (provided !== adminKey) {
+    return res.status(401).json({ ok: false, error: "비밀번호가 맞지 않습니다." });
+  }
+
   try {
     if (req.method === "GET") {
       const data = await getMetrics();
