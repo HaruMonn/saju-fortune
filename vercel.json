@@ -1,7 +1,5 @@
 {
   "rewrites": [
-    { "source": "/", "destination": "/public/index.html" },
-    { "source": "/dashboard", "destination": "/public/dashboard.html" },
-    { "source": "/dosa-girl.png", "destination": "/public/dosa-girl.png" }
+    { "source": "/dashboard", "destination": "/dashboard.html" }
   ]
 }
