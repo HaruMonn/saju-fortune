@@ -251,14 +251,6 @@
         <p style="margin:0;user-select:text;-webkit-user-select:text;">생년월일만 넣으면 내 사주팔자 바로 나옴 ㅋㅋ 오늘 재물운이랑 골든타임까지 확인해봐!</p>
       </div>
     </section>
-
-    <section class="card">
-      <h2 class="card-title">사용자 피드백 &amp; 개선 메모</h2>
-      <label for="fb-input">테스트 소감이나 개선 아이디어를 남겨주세요</label>
-      <textarea id="fb-input" rows="2" placeholder="예: 오행 그래프가 직관적이에요 / 타로 탭도 추가하면 좋겠어요"></textarea>
-      <button class="btn btn-secondary" onclick="saveFeedback()" style="margin-bottom:14px;">피드백 저장하기</button>
-      <div id="fb-list"></div>
-    </section>
   </main>
 </div>
 
@@ -352,22 +344,6 @@ async function resetMetrics() {
   renderDash();
 }
 
-async function saveFeedback() {
-  const inp = document.getElementById("fb-input");
-  const txt = inp.value.trim();
-  if (!txt) return;
-  try {
-    const res = await fetch("/api/metrics", {
-      method: "POST",
-      headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ action: "feedback", text: txt })
-    });
-    if (res.ok) currentMetrics = await res.json();
-  } catch (e) {}
-  inp.value = "";
-  renderDash();
-}
-
 function renderDash() {
   const visits = Number(currentMetrics.saju_visits) || 0;
   const readings = Number(currentMetrics.saju_readings) || 0;
@@ -386,19 +362,6 @@ function renderDash() {
   document.getElementById("k-upsell").textContent = upsell;
   document.getElementById("goal-text").textContent = `${rev.toLocaleString()}원 / 10,000원 (${pct}%)`;
   document.getElementById("goal-fill").style.width = pct + "%";
-
-  const list = Array.isArray(currentMetrics.feedback) ? currentMetrics.feedback : [];
-  const fbEl = document.getElementById("fb-list");
-  if (!list.length) {
-    fbEl.innerHTML = `<div class="sub">아직 남긴 피드백이 없어요.</div>`;
-  } else {
-    fbEl.innerHTML = list.map(item => `
-      <div class="fb-item">
-        <div>${String(item.text || "").replace(/</g,"&lt;")}</div>
-        <div class="fb-meta">${item.time || item.at || ""}</div>
-      </div>
-    `).join("");
-  }
 }
 fetchMetrics(false);
 setInterval(() => { if (adminKey) fetchMetrics(false); }, 15000);
