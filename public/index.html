@@ -406,6 +406,13 @@
   <main id="view-saju" class="grid two">
     <section class="card">
       <h2 class="card-title">사주 정보 입력 <span class="pill">무료 MVP</span></h2>
+      <div class="dosa-banner" style="margin-bottom:14px;">
+        <img class="dosa-img" src="dosa-girl.png" alt="청아 도사 캐릭터">
+        <div>
+          <div class="dosa-name">청아 도사</div>
+          <div class="dosa-speech">생년월일을 입력하시면 오늘의 사주팔자와 재물·행동 포인트를 바로 풀어드릴게요!</div>
+        </div>
+      </div>
       <label for="inp-name">이름 또는 닉네임</label>
       <input id="inp-name" type="text" value="" placeholder="예: 지민 (선택)">
 
@@ -446,7 +453,7 @@
       <div id="input-error" class="sub hidden" style="color:var(--accent);font-weight:600;margin-top:8px;"></div>
     </section>
 
-    <section class="card" id="result-card">
+    <section class="card hidden" id="result-card">
       <h2 class="card-title">
         <span id="res-heading">오늘의 사주팔자</span>
         <span class="pill" id="res-ilgan">일간</span>
@@ -616,6 +623,7 @@ function runSaju(countReading) {
   const focus = document.getElementById("inp-focus").value;
 
   const pillars = calcPillars(dateStr, timeIdx);
+  document.getElementById("result-card").classList.remove("hidden");
   document.getElementById("res-heading").textContent = name + "님의 사주팔자";
 
   const ilganIdx = pillars[1].cg;
@@ -839,7 +847,7 @@ function renderDash() {
   }
 }
 
-runSaju(false);
+// Initial state: wait for user input before showing saju result card
 </script>
 </body>
 </html>
