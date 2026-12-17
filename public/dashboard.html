@@ -214,7 +214,7 @@
 
   <main class="grid">
     <section class="card">
-      <h2 class="card-title">실시간 수익 · 퍼널 측정 <span class="pill">목표 10,000원/일</span></h2>
+      <h2 class="card-title">실시간 수익 · 퍼널 측정 <span class="pill" id="storage-badge">목표 10,000원/일</span></h2>
       <div class="goal-wrap">
         <div class="goal-head">
           <span>오늘의 목표 달성률</span>
@@ -322,6 +322,10 @@ function renderDash() {
   const rev = Number(currentMetrics.saju_revenue_krw) || 0;
   const pct = Math.min(100, Math.round(rev / 10000 * 100));
 
+  const badge = document.getElementById("storage-badge");
+  if (badge) {
+    badge.textContent = currentMetrics.storage === "redis" ? "🟢 Redis 영구 저장 · 목표 1만원/일" : "🟡 임시 메모리 · 목표 1만원/일";
+  }
   document.getElementById("k-visits").textContent = visits;
   document.getElementById("k-readings").textContent = readings;
   document.getElementById("k-shares").textContent = shares;
