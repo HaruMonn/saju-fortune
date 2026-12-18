@@ -1840,30 +1840,35 @@ function submitPayment() {
 
   const run = (idx) => {
     let settled = false;
-    const timer = setTimeout(() => {
-      if (settled) return;
-      settled = true;
-      giveUp(L.payErrTimeout);
-    }, 20000);
+    const started = Date.now();
+    // 결제창(포트원 iframe)이 실제로 떠 있으면 결제가 끝날 때까지 기다리고,
+    // 창이 전혀 뜨지 않은 채로 시간이 지나면 중단한다.
+    const guard = setInterval(() => {
+      if (settled) { clearInterval(guard); return; }
+      if (document.querySelector('iframe[src*="checkout-service"]')) { clearInterval(guard); return; }
+      if (Date.now() - started > 20000) {
+        clearInterval(guard);
+        settled = true;
+        giveUp(L.payErrTimeout);
+      }
+    }, 700);
 
     Promise.resolve(PortOne.requestPayment(queue[idx])).then((response) => {
       if (settled) return;
+      clearInterval(guard);
       if (response && response.code) {
         if (isUnsupported(response.message) && idx + 1 < queue.length) {
           settled = true;
-          clearTimeout(timer);
           showToast(L.payFallbackNote);
           run(idx + 1);
           return;
         }
         settled = true;
-        clearTimeout(timer);
         giveUp(response.message || response.code);
         return;
       }
       if (isMobile) return; // 모바일은 redirectUrl 복귀로 결과를 받는다
       settled = true;
-      clearTimeout(timer);
       if (response && response.paymentId) {
         finishVerifiedPayment(response.paymentId);
       } else {
@@ -1872,16 +1877,15 @@ function submitPayment() {
       }
     }).catch((err) => {
       if (settled) return;
+      clearInterval(guard);
       const msg = (err && err.message) || "";
       if (isUnsupported(msg) && idx + 1 < queue.length) {
         settled = true;
-        clearTimeout(timer);
         showToast(L.payFallbackNote);
         run(idx + 1);
         return;
       }
       settled = true;
-      clearTimeout(timer);
       giveUp(msg);
     });
   };
