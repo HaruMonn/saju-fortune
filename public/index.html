@@ -1797,9 +1797,8 @@ function submitPayment() {
     paymentId,
     orderName: L.payOrderName,
     totalAmount: PAY_AMOUNT,
-    currency: PAY_CURRENCY,
-    // 토스페이 채널은 iframe·PC 리다이렉트를 지원하지 않아 PC는 팝업, 모바일은 리다이렉트로 연다.
-    windowType: { pc: "POPUP", mobile: "REDIRECTION" },
+    currency: "CURRENCY_KRW",
+    // 창 유형은 포트원·PG 기본값을 따른다 (토스페이는 iframe 미지원 공지 있음)
     redirectUrl: payRedirectUrl()
   };
 
