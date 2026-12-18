@@ -1789,24 +1789,24 @@ function submitPayment() {
   persistResult();
   savePendingPayment(paymentId, method.id);
 
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile|SamsungBrowser/i.test(navigator.userAgent || "");
+
   const base = {
     storeId: PORTONE_STORE_ID,
     channelKey: PORTONE_CHANNEL_KEY,
     paymentId,
     orderName: L.payOrderName,
     totalAmount: PAY_AMOUNT,
-    currency: PAY_CURRENCY,
-    // 모바일은 리다이렉트로 결과를 받는다 (토스 계열은 PC=IFRAME, 모바일=REDIRECTION 기본값)
-    redirectUrl: payRedirectUrl()
+    currency: PAY_CURRENCY
   };
+  // 모바일은 리다이렉트로 결과를 받는다 (PC 창에서는 redirectUrl 없이 iframe 으로 띄운다)
+  if (isMobile) base.redirectUrl = payRedirectUrl();
 
   // 1차: 선택한 결제수단 그대로, 2차: 채널 통합 결제창(EASY_PAY)
   const primary = Object.assign({}, base, { payMethod: method.payMethod });
   if (method.easyPayProvider) primary.easyPay = { easyPayProvider: method.easyPayProvider };
   const unified = Object.assign({}, base, { payMethod: "EASY_PAY" });
   const queue = [primary, unified];
-
-  const isMobile = /Android|iPhone|iPad|iPod|Mobile|SamsungBrowser/i.test(navigator.userAgent || "");
 
   const giveUp = (msg) => {
     state.payLoading = false;
