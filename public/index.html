@@ -899,7 +899,7 @@ function runSaju(countReading) {
   errEl.classList.add("hidden");
   errEl.textContent = "";
 
-  const name = (document.getElementById("inp-name").value || "").trim() || L.defaultName;
+  const name = (document.getElementById("inp-name").value || "").trim();
   const dateStr = rawDate || "1999-05-15";
   const timeIdx = parseInt(document.getElementById("inp-time").value, 10);
   const focus = document.getElementById("inp-focus").value;
@@ -933,10 +933,11 @@ function runSaju(countReading) {
 
 function renderResult(r) {
   const L = LANGS[state.lang];
+  const nm = r.name || L.defaultName;
   document.getElementById("result-card").classList.remove("hidden");
-  document.getElementById("res-heading").textContent = L.resHeading(r.name);
+  document.getElementById("res-heading").textContent = L.resHeading(nm);
   document.getElementById("res-ilgan").textContent = L.ilganPill(r.ilganIdx);
-  document.getElementById("dosa-speech").textContent = L.dosaResult(r.name, r.ilganIdx);
+  document.getElementById("dosa-speech").textContent = L.dosaResult(nm, r.ilganIdx);
 
   document.getElementById("pillars-grid").innerHTML = r.pillars.map(p => {
     const label = L.pillarLabels[p.labelIdx];
@@ -974,7 +975,7 @@ function renderResult(r) {
 
 function renderCopyText(r) {
   const L = LANGS[state.lang];
-  const heading = L.resHeading(r.name);
+  const heading = L.resHeading(r.name || L.defaultName);
   const ilgan = L.ilganPill(r.ilganIdx);
   const main = L.ilganDesc[r.ilganIdx] + " — " + L.focusNote[r.focus];
   document.getElementById("share-text").textContent = `[${heading} · ${ilgan}]\n${main}`;
@@ -1008,7 +1009,7 @@ function shareToX() {
 function renderUpsellSample() {
   const L = LANGS[state.lang];
   const s = state.result || {
-    name: L.defaultName, ilganIdx: 0, counts: [1,2,3,0,2],
+    name: "", ilganIdx: 0, counts: [1,2,3,0,2],
     luckyColorIdx: 0, luckyNum: 7, goldHour: 4
   };
   let minIdx = 0, maxIdx = 0;
@@ -1023,7 +1024,7 @@ function renderUpsellSample() {
   const m2 = (m1 % 12) + 1;
   const m3 = (m2 % 12) + 1;
   const goldHour = s.goldHour || ((s.luckyNum % 5) + 2);
-  const nameSafe = esc(s.name);
+  const nameSafe = esc(s.name || L.defaultName);
 
   const monthsHtml = [m1, m2, m3].map((m, i) =>
     `<div style="margin-top:${i ? 3 : 0}px;">• <b>${L.monthHeading(m, L.months[i][0])}</b> ${L.months[i][1]}</div>`
