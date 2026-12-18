@@ -1,4 +1,4 @@
-import { incrMetric, incrMetrics } from "./_store.js";
+import { incrMetric } from "./_store.js";
 
 const EVENT_MAP = {
   visit: "saju_visits",
@@ -7,10 +7,6 @@ const EVENT_MAP = {
   upsell: "saju_upsell"
 };
 
-// 테스트 결제 상품 가격 (실제 과금 없음)
-const PRICE = { krw: 1000, jpy: 100 };
-const REVENUE_KEY = { krw: "saju_revenue_krw", jpy: "saju_revenue_jpy" };
-const METHODS = new Set(["kakaopay", "naverpay", "tosspay", "card", "paypay", "applepay"]);
 
 function send(res, status, payload) {
   res.setHeader("Cache-Control", "no-store");
@@ -23,31 +19,6 @@ export default async function handler(req, res) {
   }
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
-
-    if (body.event === "purchase") {
-      const currency = body.currency === "jpy" ? "jpy" : "krw";
-      const price = PRICE[currency];
-      const amount = body.amount == null ? price : Number(body.amount);
-      if (amount !== price) {
-        return send(res, 400, { ok: false, error: "Invalid amount" });
-      }
-      const method = body.method ? String(body.method) : "";
-      if (method && !METHODS.has(method)) {
-        return send(res, 400, { ok: false, error: "Invalid method" });
-      }
-      const result = await incrMetrics({
-        saju_purchases: 1,
-        [REVENUE_KEY[currency]]: price
-      });
-      return send(res, 200, {
-        ok: true,
-        event: "purchase",
-        method,
-        currency,
-        amount: price,
-        ...result
-      });
-    }
 
     const metricKey = EVENT_MAP[body.event];
     if (!metricKey) {
