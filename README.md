@@ -23,5 +23,9 @@
 값이 없으면 `/api/payment-verify`는 `{ ok:false, reason:"missing_secret" }`을 돌려주고 리포트는 열리지 않습니다.
 결제가 검증되면 `saju_purchases`와 `saju_revenue_krw`가 오르고, 같은 `paymentId`는 한 번만 집계됩니다.
 
+주의: 포트원 V2 결제창은 **신모듈 채널**에서만 열립니다. 콘솔에서 채널을 추가할 때 결제대행사를
+`토스페이먼츠`(결제모듈: 토스페이먼츠 신모듈)로 골라야 하며, 구모듈 `토스페이(TOSSPAY)` 채널은
+`TOSSPAY 에 대해 지원하지 않는 기능입니다` 오류로 결제창이 열리지 않습니다.
+
 ## 영구 저장(Upstash Redis) 연결
 Vercel 배포 후 Vercel Marketplace에서 **Upstash Redis** (무료 티어)를 연결하면 `KV_REST_API_URL` / `KV_REST_API_TOKEN` 환경변수가 자동 설정되어 모든 외부 방문자 클릭이 영구 집계됩니다.
