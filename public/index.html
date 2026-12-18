@@ -789,13 +789,14 @@ const LANGS = {
       { id: "tosspay", label: "토스페이", mark: "T", brand: "#3182F6", ink: "#ffffff", payMethod: "EASY_PAY" },
       { id: "card", label: "신용/체크카드", mark: "💳", brand: "#5c6670", ink: "#ffffff", payMethod: "CARD" }
     ],
-    payTestNote: "포트원 · 토스페이 테스트 연동 · 결제 금액 1,000원",
+    payTestNote: "포트원 · 토스페이먼츠 테스트 채널 · 결제 금액 1,000원",
     payNotReady: "결제 모듈을 불러오지 못했어요. 잠시 후 새로고침해 주세요.",
     paySubmit: "결제하고 전체 보기",
     paySubmitNotReady: "결제 준비 중",
     payProcessing: "결제 처리 중…",
     payDoneToast: "결제 완료! 5단계 심층 리포트 전체를 열었어요.",
     payErrPrefix: "결제창 오류: ",
+    payErrTimeout: "결제창이 열리지 않아 중단했어요. 잠시 후 다시 시도해 주세요. (금액은 청구되지 않았습니다)",
     payFallbackNote: "선택한 수단이 이 채널에서 지원되지 않아 통합 결제창으로 열었어요.",
     payErrNotPaid: "결제가 완료되지 않았어요. 리포트는 열리지 않았습니다.",
     payErrAmount: "결제 금액이 상품 금액(1,000원)과 달라 리포트를 열지 않았어요.",
@@ -818,7 +819,7 @@ const LANGS = {
     toastImage: "이미지 카드를 저장했어요.",
     toastX: "X 공유 창을 새 탭으로 열었어요.",
     toastUpsell: "심층 풀이 미리보기를 열었어요.",
-    footer: "개인정보 안내: 입력한 이름·생년월일·태어난 시간은 브라우저 안에서만 계산되며 서버에 저장되지 않습니다. 방문·조회·공유 횟수 같은 익명 집계만 기록됩니다.\n이용 안내: 심층 풀이는 결제 완료가 확인된 뒤 전체가 열립니다. 결제 연결 전에는 어떤 금액도 청구되지 않습니다.\n※ 본 사주풀이는 재미로 보는 오늘의 운세이며, 의료·투자 등 전문적 판단의 근거로 쓸 수 없습니다.",
+    footer: "개인정보 안내: 입력한 이름·생년월일·태어난 시간은 브라우저 안에서만 계산되며 서버에 저장되지 않습니다. 방문·조회·공유 횟수 같은 익명 집계만 기록됩니다.\n이용 안내: 심층 풀이는 결제가 포트원으로 확인된 뒤 전체가 열립니다. 현재는 테스트 채널이라 실제 카드 청구는 발생하지 않습니다.\n※ 본 사주풀이는 재미로 보는 오늘의 운세이며, 의료·투자 등 전문적 판단의 근거로 쓸 수 없습니다.",
     hashtags: "#사주풀이 #오늘의운세",
     shareUrl: SITE_URL,
     xText: function (r) {
@@ -994,13 +995,14 @@ const LANGS = {
       { id: "tosspay", label: "トスペイ", mark: "T", brand: "#3182F6", ink: "#ffffff", payMethod: "EASY_PAY" },
       { id: "card", label: "クレジットカード", mark: "💳", brand: "#5c6670", ink: "#ffffff", payMethod: "CARD" }
     ],
-    payTestNote: "ポートワン · トスペイのテスト連携 · 決済は韓国ウォン（₩1,000）",
+    payTestNote: "ポートワン · トスペイメンツのテストチャネル · 決済は韓国ウォン（₩1,000）",
     payNotReady: "決済モジュールを読み込めませんでした。後で再読み込みしてください。",
     paySubmit: "支払って全編を見る",
     paySubmitNotReady: "決済準備中",
     payProcessing: "決済処理中…",
     payDoneToast: "お支払い完了！5段階の深層レポート全編を開きました。",
     payErrPrefix: "決済画面のエラー: ",
+    payErrTimeout: "決済画面が開かなかったため中止しました。少し後で再度お試しください。（請求は発生していません）",
     payFallbackNote: "選択した手段はこのチャネルで未対応のため、統合決済画面で開きました。",
     payErrNotPaid: "決済が完了していないため、レポートは開いていません。",
     payErrAmount: "決済金額が商品金額（₩1,000）と異なるため、レポートを開きませんでした。",
@@ -1023,7 +1025,7 @@ const LANGS = {
     toastImage: "画像カードを保存しました。",
     toastX: "Xのシェア画面を新しいタブで開きました。",
     toastUpsell: "深層鑑定プレビューを開きました。",
-    footer: "個人情報について：入力されたお名前・生年月日・生まれた時刻はブラウザ内でのみ計算され、サーバーには保存されません。訪問・閲覧・シェア回数などの匿名集計のみ記録されます。\nご利用案内：深層鑑定はお支払い完了の確認後に全編が開きます。決済連携前は一切請求されません。\n※ 本サイトの四柱推命は娯楽としての今日の運勢です。医療・投資などの専門的判断の根拠にはできません。",
+    footer: "個人情報について：入力されたお名前・生年月日・生まれた時刻はブラウザ内でのみ計算され、サーバーには保存されません。訪問・閲覧・シェア回数などの匿名集計のみ記録されます。\nご利用案内：深層鑑定はポートワンで決済が確認された後に全編が開きます。現在はテストチャネルのため実際のカード請求は発生しません。\n※ 本サイトの四柱推命は娯楽としての今日の運勢です。医療・投資などの専門的判断の根拠にはできません。",
     hashtags: "#四柱推命 #今日の運勢",
     shareUrl: SITE_URL + "/?lang=ja",
     xText: function (r) {
@@ -1798,14 +1800,15 @@ function submitPayment() {
     orderName: L.payOrderName,
     totalAmount: PAY_AMOUNT,
     currency: "CURRENCY_KRW",
-    // 창 유형은 포트원·PG 기본값을 따른다 (토스페이는 iframe 미지원 공지 있음)
+    // 토스페이먼츠(신모듈) 기준 창 유형: PC=IFRAME, 모바일=REDIRECTION
+    windowType: { pc: "IFRAME", mobile: "REDIRECTION" },
     redirectUrl: payRedirectUrl()
   };
 
-  // 1차: 선택한 결제수단 그대로, 2차: 채널 통합 결제창(EASY_PAY)
+  // 1차: 선택한 결제수단 그대로, 2차: 카드 통합 결제창(CARD)
   const primary = Object.assign({}, base, { payMethod: method.payMethod });
   if (method.easyPayProvider) primary.easyPay = { easyPayProvider: method.easyPayProvider };
-  const unified = Object.assign({}, base, { payMethod: "EASY_PAY" });
+  const unified = Object.assign({}, base, { payMethod: "CARD" });
   const queue = [primary, unified];
 
   const giveUp = (msg) => {
@@ -1814,27 +1817,57 @@ function submitPayment() {
     showToast(L.payErrPrefix + (msg || ""));
   };
 
+  const isUnsupported = (msg) => {
+    const m = String(msg || "");
+    return m.indexOf("지원하지 않는") >= 0 || m.indexOf("계약된 결제수단") >= 0 || m.indexOf("계약되지 않은") >= 0;
+  };
+
   const run = (idx) => {
-    const request = queue[idx];
-    Promise.resolve(PortOne.requestPayment(request)).then((response) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      state.payLoading = false;
+      renderPaySubmit();
+      showToast(L.payErrTimeout);
+    }, 20000);
+
+    Promise.resolve(PortOne.requestPayment(queue[idx])).then((response) => {
+      if (settled) return;
       if (response && response.code) {
-        const unsupported = String(response.message || "").indexOf("지원하지 않는") >= 0;
-        if (unsupported && idx + 1 < queue.length) {
+        if (isUnsupported(response.message) && idx + 1 < queue.length) {
+          settled = true;
+          clearTimeout(timer);
           showToast(L.payFallbackNote);
           run(idx + 1);
           return;
         }
+        settled = true;
+        clearTimeout(timer);
         giveUp(response.message || response.code);
         return;
       }
-      if (isMobile) return; // 모바일은 redirectUrl 복귀로 결과를 받는다      if (response && response.paymentId) finishVerifiedPayment(response.paymentId);
+      if (isMobile) return; // 모바일은 redirectUrl 복귀로 결과를 받는다
+      settled = true;
+      clearTimeout(timer);
+      if (response && response.paymentId) {
+        finishVerifiedPayment(response.paymentId);
+      } else {
+        state.payLoading = false;
+        renderPaySubmit();
+      }
     }).catch((err) => {
+      if (settled) return;
       const msg = (err && err.message) || "";
-      if (msg.indexOf("지원하지 않는") >= 0 && idx + 1 < queue.length) {
+      if (isUnsupported(msg) && idx + 1 < queue.length) {
+        settled = true;
+        clearTimeout(timer);
         showToast(L.payFallbackNote);
         run(idx + 1);
         return;
       }
+      settled = true;
+      clearTimeout(timer);
       giveUp(msg);
     });
   };
@@ -1920,43 +1953,6 @@ restoreResult();
 const payReturn = readPayReturn();
 if (payReturn) handlePayReturn(payReturn);
 
-/* ---------- 임시 진단 패널 (?paydebug=1) ---------- */
-if (new URLSearchParams(location.search).get("paydebug") === "1") {
-  const panel = document.createElement("div");
-  panel.style.cssText = "position:fixed;left:8px;bottom:8px;right:8px;max-height:45vh;overflow:auto;background:#fff;border:2px solid #b83b2b;padding:10px;font:12px monospace;z-index:99999;white-space:pre-wrap;";
-  panel.id = "paydebug-panel";
-  panel.textContent = "결제 파라미터 진단";
-  document.body.appendChild(panel);
-  const log = (t) => { panel.textContent += "\n" + t; panel.scrollTop = panel.scrollHeight; };
-  const combos = [
-    { name: "A EASY_PAY 기본", o: { payMethod: "EASY_PAY" } },
-    { name: "B EASY_PAY+TOSSPAY", o: { payMethod: "EASY_PAY", easyPay: { easyPayProvider: "TOSSPAY" } } },
-    { name: "C CARD 기본", o: { payMethod: "CARD" } },
-    { name: "D EASY_PAY+IFRAME", o: { payMethod: "EASY_PAY", windowType: { pc: "IFRAME", mobile: "REDIRECTION" } } },
-    { name: "E EASY_PAY+forceRedirect", o: { payMethod: "EASY_PAY", forceRedirect: true, redirectUrl: location.origin + location.pathname + "?lang=ko" } },
-    { name: "F CARD+KAKAOPAY식(provider만)", o: { payMethod: "CARD", easyPay: { easyPayProvider: "KAKAOPAY" } } }
-  ];
-  combos.forEach((c) => {
-    const b = document.createElement("button");
-    b.textContent = c.name;
-    b.style.cssText = "display:block;width:100%;margin:4px 0;padding:8px;font:12px monospace;";
-    b.onclick = () => {
-      const pid = newPaymentId();
-      const req = Object.assign({ storeId: PORTONE_STORE_ID, channelKey: PORTONE_CHANNEL_KEY, paymentId: pid, orderName: "진단 결제", totalAmount: 1000, currency: "KRW" }, c.o);
-      log("→ " + c.name + " (") ;
-      let done = false;
-      const t = setTimeout(() => { if (!done) { done = true; log("  결과 없음(10초 타임아웃) " + pid); } }, 10000);
-      Promise.resolve(PortOne.requestPayment(req)).then((r) => {
-        if (done) return; done = true; clearTimeout(t);
-        log("  응답: " + JSON.stringify(r) + " " + pid);
-      }).catch((e) => {
-        if (done) return; done = true; clearTimeout(t);
-        log("  실패: " + (e && (e.message || e.code)) + " " + pid);
-      });
-    };
-    panel.appendChild(b);
-  });
-}
 </script>
 </body>
 </html>
