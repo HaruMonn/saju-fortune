@@ -529,7 +529,7 @@ const LANGS = {
     errDate: "생년월일(양력)을 먼저 입력해 주세요!",
     defaultName: "방문자",
     resHeading: n => n + "님의 사주팔자",
-    ilganPill: i => "일간 " + cgKo(i) + " · " + ELEM_KO[i],
+    ilganPill: i => "일간 " + cgKo(i) + " · " + ELEM_KO[CG_ELEM[i]],
     dosaResult: (n, i) => n + "님은 " + cgKo(i) + " 일간이에요. 오늘 기운과 재물·행동 포인트를 정리해 드렸어요!",
     pillarLabels: ["시주","일주","월주","년주"],
     pillarUnknown: "미상",
@@ -556,7 +556,7 @@ const LANGS = {
     hashtags: "#사주풀이 #오늘의운세",
     shareUrl: SITE_URL,
     xText: function (r) {
-      return "[오늘의 사주풀이] 일간 " + cgKo(r.ilganIdx) + " · " + ELEM_KO[r.ilganIdx] + "\n" + this.oneLine[r.focus] + "\n" + this.hashtags;
+      return "[오늘의 사주풀이] 일간 " + cgKo(r.ilganIdx) + " · " + ELEM_KO[CG_ELEM[r.ilganIdx]] + "\n" + this.oneLine[r.focus] + "\n" + this.hashtags;
     },
     oneLine: {
       all: "재물·학업·대인 운이 고르게 열리는 날",
@@ -663,7 +663,7 @@ const LANGS = {
     errDate: "まず生年月日（新暦）を入力してください！",
     defaultName: "ゲスト",
     resHeading: n => n + "さんの四柱推命",
-    ilganPill: i => "日干 " + cgJa(i) + "・" + ELEM_JA[i],
+    ilganPill: i => "日干 " + cgJa(i) + "・" + ELEM_JA[CG_ELEM[i]],
     dosaResult: (n, i) => n + "さんの日干は" + cgJa(i) + "。今日の気の流れと金運・行動のポイントをまとめました！",
     pillarLabels: ["時柱","日柱","月柱","年柱"],
     pillarUnknown: "不明",
@@ -690,7 +690,7 @@ const LANGS = {
     hashtags: "#四柱推命 #今日の運勢",
     shareUrl: SITE_URL + "/?lang=ja",
     xText: function (r) {
-      return "【今日の四柱推命】日干 " + cgJa(r.ilganIdx) + "・" + ELEM_JA[r.ilganIdx] + "\n" + this.oneLine[r.focus] + "\n" + this.hashtags;
+      return "【今日の四柱推命】日干 " + cgJa(r.ilganIdx) + "・" + ELEM_JA[CG_ELEM[r.ilganIdx]] + "\n" + this.oneLine[r.focus] + "\n" + this.hashtags;
     },
     oneLine: {
       all: "金運・学業・対人運がバランスよく開ける日",
@@ -988,13 +988,19 @@ function copyResult() {
   showToast(LANGS[state.lang].toastCopy);
 }
 
+function buildXIntent() {
+  const L = LANGS[state.lang];
+  const text = L.xText(state.result);
+  return "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) +
+    "&url=" + encodeURIComponent(L.shareUrl);
+}
+
 function shareToX() {
   if (!state.result) return;
   const L = LANGS[state.lang];
   trackEvent("share");
-  const text = L.xText(state.result);
-  const intent = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) +
-    "&url=" + encodeURIComponent(L.shareUrl);
+  const intent = buildXIntent();
+  window.__lastXIntent = intent;
   window.open(intent, "_blank", "noopener,noreferrer");
   showToast(L.toastX);
 }
