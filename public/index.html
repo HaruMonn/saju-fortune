@@ -834,6 +834,9 @@ function applyLang(lang) {
     });
   }
 
+  const errEl = document.getElementById("input-error");
+  if (errEl && !errEl.classList.contains("hidden")) errEl.textContent = L.errDate;
+
   document.querySelectorAll(".lang-btn").forEach(b => {
     b.classList.toggle("active", b.dataset.lang === state.lang);
   });
