@@ -1797,10 +1797,11 @@ function submitPayment() {
     paymentId,
     orderName: L.payOrderName,
     totalAmount: PAY_AMOUNT,
-    currency: PAY_CURRENCY
+    currency: PAY_CURRENCY,
+    // 토스페이 채널은 iframe 방식을 지원하지 않아 PC·모바일 모두 페이지 이동(리디렉트)으로 연다.
+    windowType: { pc: "REDIRECTION", mobile: "REDIRECTION" },
+    redirectUrl: payRedirectUrl()
   };
-  // 모바일은 리다이렉트로 결과를 받는다 (PC 창에서는 redirectUrl 없이 iframe 으로 띄운다)
-  if (isMobile) base.redirectUrl = payRedirectUrl();
 
   // 1차: 선택한 결제수단 그대로, 2차: 채널 통합 결제창(EASY_PAY)
   const primary = Object.assign({}, base, { payMethod: method.payMethod });
@@ -1827,8 +1828,7 @@ function submitPayment() {
         giveUp(response.message || response.code);
         return;
       }
-      if (isMobile) return; // 모바일은 redirectUrl 복귀로 결과를 받는다
-      if (response && response.paymentId) finishVerifiedPayment(response.paymentId);
+      if (isMobile) return; // 모바일은 redirectUrl 복귀로 결과를 받는다      if (response && response.paymentId) finishVerifiedPayment(response.paymentId);
     }).catch((err) => {
       const msg = (err && err.message) || "";
       if (msg.indexOf("지원하지 않는") >= 0 && idx + 1 < queue.length) {
