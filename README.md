@@ -16,7 +16,7 @@
 결제는 포트원(PortOne) V2 브라우저 SDK로 토스페이먼츠 채널을 호출합니다.
 
 - Store ID: `store-36cd8904-4eac-4412-a4c9-64d59094fb68`
-- Channel Key(토스페이먼츠): `channel-key-53234a37-875c-4077-95df-a62a69ca1a38`
+- Channel Key(토스페이먼츠): `channel-key-93ae8bf2-aa41-44d1-912c-56b81954b41f`
 - 결제 금액: 1,000원 (KRW) — 토스페이먼츠 국내 채널은 KRW만 지원하므로 일본어 모드도 ₩1,000으로 결제합니다.
 
 서버 검증에는 Vercel 환경변수 `PORTONE_API_SECRET`(포트원 V2 API Secret, `Authorization: PortOne …`)이 필요합니다.
