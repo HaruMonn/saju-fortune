@@ -10,7 +10,7 @@ const EVENT_MAP = {
 // 테스트 결제 상품 가격 (실제 과금 없음)
 const PRICE = { krw: 1000, jpy: 100 };
 const REVENUE_KEY = { krw: "saju_revenue_krw", jpy: "saju_revenue_jpy" };
-const METHODS = new Set(["kakaopay", "tosspay", "card", "paypay", "applepay"]);
+const METHODS = new Set(["kakaopay", "naverpay", "tosspay", "card", "paypay", "applepay"]);
 
 function send(res, status, payload) {
   res.setHeader("Cache-Control", "no-store");

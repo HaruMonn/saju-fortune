@@ -458,6 +458,17 @@
     margin-bottom: 6px;
   }
   .pay-methods { display: grid; gap: 8px; margin-bottom: 12px; }
+  .pay-methods.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pay-methods.grid-2 .pay-method { padding: 10px 8px; gap: 6px; font-size: 12.5px; }
+  .pay-methods.grid-2 .pay-brand { width: 20px; height: 20px; font-size: 9px; border-radius: 6px; }
+  .pay-methods.grid-2 .pay-check { font-size: 11px; }
+  .pay-methods.grid-2 .pay-label { min-width: 0; }
+  @media (max-width: 340px) {
+    .pay-methods.grid-2 { gap: 6px; }
+    .pay-methods.grid-2 .pay-method { padding: 8px 6px; gap: 4px; font-size: 11.5px; }
+    .pay-methods.grid-2 .pay-brand { width: 18px; height: 18px; }
+    .pay-methods.grid-2 .pay-check { font-size: 10px; }
+  }
   .pay-method {
     display: flex;
     align-items: center;
@@ -732,6 +743,7 @@ const LANGS = {
     payMethodsLabel: "결제 수단",
     payMethods: [
       { id: "kakaopay", label: "카카오페이", mark: "K", brand: "#FEE500", ink: "#3c1e1e" },
+      { id: "naverpay", label: "네이버페이", mark: "N", brand: "#03C75A", ink: "#ffffff" },
       { id: "tosspay", label: "토스페이", mark: "T", brand: "#3182F6", ink: "#ffffff" },
       { id: "card", label: "신용/체크카드", mark: "💳", brand: "#5c6670", ink: "#ffffff" }
     ],
@@ -1322,10 +1334,12 @@ function renderPayMethods() {
   const L = LANGS[state.lang];
   const methods = L.payMethods;
   if (!methods.some(m => m.id === state.payMethod)) state.payMethod = methods[0].id;
-  document.getElementById("pay-methods").innerHTML = methods.map(m => `
+  const box = document.getElementById("pay-methods");
+  box.classList.toggle("grid-2", methods.length === 4);
+  box.innerHTML = methods.map(m => `
     <button type="button" class="pay-method" role="radio" aria-checked="${m.id === state.payMethod}" onclick="selectPayMethod('${m.id}')">
       <span class="pay-brand" style="background:${m.brand};color:${m.ink};">${esc(m.mark)}</span>
-      <span>${esc(m.label)}</span>
+      <span class="pay-label">${esc(m.label)}</span>
       <span class="pay-check">✔</span>
     </button>
   `).join("");
