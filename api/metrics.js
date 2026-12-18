@@ -1,4 +1,4 @@
-import { addFeedback, getMetrics, incrMetric, resetMetrics } from "./_store.js";
+import { addFeedback, getMetrics, incrMetric, incrMetrics, resetMetrics } from "./_store.js";
 
 export default async function handler(req, res) {
   const adminKey = process.env.DASHBOARD_KEY;
@@ -20,6 +20,15 @@ export default async function handler(req, res) {
       if (body.action === "revenue") {
         const amt = Number(body.amount) || 0;
         await incrMetric("saju_revenue_krw", amt);
+        const data = await getMetrics();
+        return res.status(200).json({ ok: true, ...data });
+      }
+      if (body.action === "purchase") {
+        const currency = body.currency === "jpy" ? "jpy" : "krw";
+        await incrMetrics({
+          saju_purchases: 1,
+          [currency === "jpy" ? "saju_revenue_jpy" : "saju_revenue_krw"]: currency === "jpy" ? 100 : 1000
+        });
         const data = await getMetrics();
         return res.status(200).json({ ok: true, ...data });
       }

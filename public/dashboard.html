@@ -135,7 +135,7 @@
     margin-bottom: 14px;
   }
   @media (min-width: 600px) {
-    .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    .kpi-grid { grid-template-columns: repeat(3, 1fr); }
   }
   .kpi {
     background: var(--surface-2);
@@ -236,13 +236,16 @@
         <div class="kpi"><div class="k-label">사주 조회</div><div class="k-val" id="k-readings">0</div></div>
         <div class="kpi"><div class="k-label">공유수</div><div class="k-val" id="k-shares">0</div></div>
         <div class="kpi"><div class="k-label">심층 클릭</div><div class="k-val" id="k-upsell">0</div></div>
+        <div class="kpi"><div class="k-label">테스트 결제 (건)</div><div class="k-val" id="k-purchases">0</div></div>
+        <div class="kpi"><div class="k-label">테스트 결제 수익</div><div class="k-val" id="k-revenue">0원</div></div>
       </div>
 
       <div class="action-row">
-        <button class="btn btn-primary" onclick="addTestRevenue(1000)">+1,000원 테스트 기록</button>
+        <button class="btn btn-primary" onclick="addTestRevenue(1000)">+1,000원 수동 테스트 결제</button>
         <button class="btn btn-secondary" onclick="resetMetrics()">지표 초기화</button>
       </div>
-      <div class="sub">※ 관리자 전용 비공개 화면입니다. 실제 결제/후원 연동은 승인 후 연결합니다.</div>
+      <div class="sub" id="purchase-note" style="margin-bottom:8px;">테스트 결제 0건 · 실제 과금 없음</div>
+      <div class="sub">※ 테스트 결제 모드로 기록된 수치입니다. 실제 카드 청구는 발생하지 않습니다.</div>
     </section>
 
     <section class="card">
@@ -261,7 +264,9 @@ let currentMetrics = {
   saju_readings: 0,
   saju_shares: 0,
   saju_upsell: 0,
+  saju_purchases: 0,
   saju_revenue_krw: 0,
+  saju_revenue_jpy: 0,
   feedback: []
 };
 
@@ -325,7 +330,7 @@ async function addTestRevenue(amt) {
     const res = await fetch("/api/metrics", {
       method: "POST",
       headers: authHeaders({ "Content-Type": "application/json" }),
-      body: JSON.stringify({ action: "revenue", amount: amt })
+      body: JSON.stringify(amt === 1000 ? { action: "purchase", currency: "krw" } : { action: "revenue", amount: amt })
     });
     if (res.ok) currentMetrics = await res.json();
   } catch (e) {}
@@ -349,6 +354,8 @@ function renderDash() {
   const readings = Number(currentMetrics.saju_readings) || 0;
   const shares = Number(currentMetrics.saju_shares) || 0;
   const upsell = Number(currentMetrics.saju_upsell) || 0;
+  const purchases = Number(currentMetrics.saju_purchases) || 0;
+  const revJpy = Number(currentMetrics.saju_revenue_jpy) || 0;
   const rev = Number(currentMetrics.saju_revenue_krw) || 0;
   const pct = Math.min(100, Math.round(rev / 10000 * 100));
 
@@ -360,8 +367,16 @@ function renderDash() {
   document.getElementById("k-readings").textContent = readings;
   document.getElementById("k-shares").textContent = shares;
   document.getElementById("k-upsell").textContent = upsell;
+  document.getElementById("k-purchases").textContent = purchases;
+  document.getElementById("k-revenue").textContent = rev.toLocaleString() + "원";
   document.getElementById("goal-text").textContent = `${rev.toLocaleString()}원 / 10,000원 (${pct}%)`;
   document.getElementById("goal-fill").style.width = pct + "%";
+
+  const note = document.getElementById("purchase-note");
+  if (note) {
+    const jpyPart = revJpy > 0 ? ` · 일본어 100엔 결제 ¥${revJpy.toLocaleString()} (환산 제외)` : "";
+    note.textContent = `테스트 결제 ${purchases}건 · 실제 과금 없음${jpyPart}`;
+  }
 }
 fetchMetrics(false);
 setInterval(() => { if (adminKey) fetchMetrics(false); }, 15000);

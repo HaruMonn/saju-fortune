@@ -367,6 +367,152 @@
     color: var(--muted);
     line-height: 1.65;
   }
+  /* 결제 모달 (테스트 모드) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 14px;
+    background: rgba(22, 18, 15, 0.58);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    overflow-y: auto;
+  }
+  .modal-backdrop.hidden { display: none; }
+  @media (min-width: 620px) {
+    .modal-backdrop { align-items: center; }
+  }
+  .modal {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px 18px 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+  }
+  .modal-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .modal-head { padding-right: 34px; margin-bottom: 14px; }
+  .modal-title {
+    margin: 8px 0 4px;
+    font-family: Hahmlet, serif;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  html[lang="ja"] .modal-title {
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Hahmlet, serif;
+  }
+  .pay-summary {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 12px 13px;
+    margin-bottom: 14px;
+  }
+  .pay-summary-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .pay-summary-head b {
+    color: var(--accent);
+    font-size: 17px;
+    font-family: 'JetBrains Mono', monospace;
+    white-space: nowrap;
+  }
+  .pay-lines {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 3px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .pay-method-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .pay-methods { display: grid; gap: 8px; margin-bottom: 12px; }
+  .pay-method {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 11px;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  .pay-method[aria-checked="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .pay-brand {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+    font-weight: 800;
+    flex-shrink: 0;
+    letter-spacing: -0.02em;
+  }
+  .pay-check { margin-left: auto; color: var(--accent); font-size: 14px; opacity: 0; }
+  .pay-method[aria-checked="true"] .pay-check { opacity: 1; }
+  .pay-test-note {
+    font-size: 11.5px;
+    color: var(--muted);
+    background: var(--surface-2);
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  .pay-spinner {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    margin-right: 6px;
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    border-top-color: #fff;
+    border-radius: 999px;
+    animation: paySpin 0.7s linear infinite;
+    vertical-align: -2px;
+  }
+  @keyframes paySpin { to { transform: rotate(360deg); } }
+  .btn:disabled { opacity: 0.75; cursor: default; }
 </style>
 </head>
 <body>
@@ -468,7 +614,7 @@
         <button class="btn btn-secondary" onclick="copyResult()" data-i18n="btnCopy">결과 복사 (+1)</button>
         <button class="btn btn-x" onclick="shareToX()" data-i18n="btnX">X로 공유하기</button>
       </div>
-      <button class="btn btn-gold btn-gold-wide" onclick="openUpsell()" data-i18n="btnUpsell">심층 풀이 예시 보기 (1,000원)</button>
+      <button class="btn btn-gold btn-gold-wide" id="btn-upsell" onclick="openUpsell()" data-i18n="btnUpsell">🔒 심층 풀이 전체 보기 (1,000원)</button>
 
       <div class="toast" id="saju-toast"></div>
       <div class="fortune-box hidden" id="share-preview" style="margin-top:10px;">
@@ -477,16 +623,40 @@
       </div>
       <div class="fortune-box hidden" id="upsell-preview" style="margin-top:10px;border:1px solid var(--gold);">
         <h3 style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <span data-i18n="upsellTitle">✨ 1,000원 심층 풀이 예시 리포트</span>
-          <span class="pill" style="background:var(--surface);color:var(--gold);border:1px solid var(--gold);" data-i18n="upsellPill">샘플 미리보기</span>
+          <span data-i18n="upsellTitle">✨ 1,000원 심층 풀이 리포트</span>
+          <span class="pill" style="background:var(--surface);color:var(--gold);border:1px solid var(--gold);" data-i18n="upsellPill">✔ 테스트 결제 완료</span>
         </h3>
         <div id="upsell-body" style="font-size:13.5px;line-height:1.6;"></div>
-        <div class="sub" style="margin-top:8px;" data-i18n="upsellNote">※ 실제 유료 버전에서는 월별 대운·세운, 궁합/진로/재물 Q&amp;A까지 전체 리포트로 제공됩니다.</div>
+        <div class="sub" style="margin-top:8px;" data-i18n="upsellNote">※ 테스트 결제로 열린 전체 리포트입니다. 실제 카드 청구는 발생하지 않았습니다.</div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer" data-i18n="footer">※ 본 사주풀이는 재미로 보는 오늘의 운세이며, 의료·투자 등 전문적 판단의 근거로 쓸 수 없습니다.</footer>
+</div>
+
+<!-- 테스트 결제 모달 (실제 과금 없음) -->
+<div class="modal-backdrop hidden" id="pay-modal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pay-title" aria-describedby="pay-sub">
+    <button type="button" class="modal-close" onclick="closePayModal()" aria-label="결제창 닫기" data-i18n-aria="payClose">✕</button>
+    <div class="modal-head">
+      <span class="pill" data-i18n="payPill">심층 풀이</span>
+      <h3 class="modal-title" id="pay-title" data-i18n="payTitle">심층 풀이 전체 보기</h3>
+      <p class="sub" id="pay-sub" style="margin:0;" data-i18n="paySub">청아 도사의 5단계 1:1 심층 리포트를 결제하면 바로 전체가 열립니다.</p>
+    </div>
+    <div class="pay-summary">
+      <div class="pay-summary-head">
+        <span data-i18n="payItemName">5단계 1:1 심층 리포트</span>
+        <b id="pay-price">1,000원</b>
+      </div>
+      <ul class="pay-lines" id="pay-lines"></ul>
+    </div>
+    <div class="pay-method-label" data-i18n="payMethodsLabel">결제 수단</div>
+    <div class="pay-methods" id="pay-methods" role="radiogroup" aria-label="결제 수단"></div>
+    <div class="pay-test-note" data-i18n="payTestNote">테스트 결제 모드 · 실제 금액은 청구되지 않습니다</div>
+    <button type="button" class="btn btn-primary" id="pay-submit" onclick="submitPayment()">결제하고 전체 보기</button>
+    <button type="button" class="btn btn-secondary" style="margin-top:8px;" onclick="closePayModal()" data-i18n="payCancel">취소</button>
+  </div>
 </div>
 
 <script>
@@ -545,14 +715,39 @@ const LANGS = {
     luckyColors: ["쪽빛 네이비","붉은 인주 레드","따뜻한 아이보리","숲빛 그린","은빛 화이트"],
     btnCopy: "결과 복사 (+1)",
     btnX: "X로 공유하기",
-    btnUpsell: "심층 풀이 예시 보기 (1,000원)",
+    btnUpsell: "🔒 심층 풀이 전체 보기 (1,000원)",
+    btnUpsellUnlocked: "✨ 심층 풀이 전체 보기",
+    payPill: "심층 풀이",
+    payTitle: "심층 풀이 전체 보기",
+    paySub: "청아 도사의 5단계 1:1 심층 리포트를 결제하면 바로 전체가 열립니다.",
+    payItemName: "5단계 1:1 심층 리포트",
+    payItemLines: [
+      "① 타고난 기질",
+      "② 오행 균형 정밀 처방",
+      "③ 향후 3개월 핵심 흐름",
+      "④ 분야별 상세 전략",
+      "⑤ 청아 도사의 오늘의 1:1 체크리스트"
+    ],
+    payPrice: "1,000원",
+    payMethodsLabel: "결제 수단",
+    payMethods: [
+      { id: "kakaopay", label: "카카오페이", mark: "K", brand: "#FEE500", ink: "#3c1e1e" },
+      { id: "tosspay", label: "토스페이", mark: "T", brand: "#3182F6", ink: "#ffffff" },
+      { id: "card", label: "신용/체크카드", mark: "💳", brand: "#5c6670", ink: "#ffffff" }
+    ],
+    payTestNote: "테스트 결제 모드 · 실제 금액은 청구되지 않습니다",
+    paySubmit: "결제하고 전체 보기",
+    payProcessing: "결제 처리 중…",
+    payCancel: "취소",
+    payClose: "결제창 닫기",
+    payDoneToast: "결제 완료! 5단계 심층 리포트를 열었어요.",
     sharePreviewTitle: "📋 공유용 텍스트 (길게 눌러 복사)",
-    upsellTitle: "✨ 1,000원 심층 풀이 예시 리포트",
-    upsellPill: "샘플 미리보기",
-    upsellNote: "※ 실제 유료 버전에서는 월별 대운·세운, 궁합/진로/재물 Q&A까지 전체 리포트로 제공됩니다.",
+    upsellTitle: "✨ 1,000원 심층 풀이 리포트",
+    upsellPill: "✔ 테스트 결제 완료",
+    upsellNote: "※ 테스트 결제로 열린 전체 리포트입니다. 실제 카드 청구는 발생하지 않았습니다.",
     toastCopy: "공유 카운터 +1 기록됐어요! 아래 텍스트를 길게 눌러 복사하세요.",
     toastX: "X 공유 창을 열었어요. 공유 카운터 +1 기록!",
-    toastUpsell: "1,000원 심층 풀이 예시를 열었어요!",
+    toastUpsell: "결제창을 열었어요.",
     footer: "※ 본 사주풀이는 재미로 보는 오늘의 운세이며, 의료·투자 등 전문적 판단의 근거로 쓸 수 없습니다.",
     hashtags: "#사주풀이 #오늘의운세",
     shareUrl: SITE_URL,
@@ -679,14 +874,39 @@ const LANGS = {
     luckyColors: ["藍色ネイビー","朱色レッド","温かいアイボリー","森のグリーン","シルバーホワイト"],
     btnCopy: "結果をコピー（+1）",
     btnX: "Xでシェア",
-    btnUpsell: "深層鑑定サンプルを見る（100円）",
+    btnUpsell: "🔒 深層鑑定をすべて見る（100円）",
+    btnUpsellUnlocked: "✨ 深層鑑定をすべて見る",
+    payPill: "深層鑑定",
+    payTitle: "深層鑑定をすべて見る",
+    paySub: "青娥導師の5段階1対1深層レポートは、お支払い後すぐに全編が開きます。",
+    payItemName: "5段階1対1深層レポート",
+    payItemLines: [
+      "① 生まれ持った気質",
+      "② 五行バランス精密処方",
+      "③ 今後3か月の重要な流れ",
+      "④ 分野別の詳細戦略",
+      "⑤ 青娥導師の今日の1対1チェックリスト"
+    ],
+    payPrice: "100円",
+    payMethodsLabel: "お支払い方法",
+    payMethods: [
+      { id: "paypay", label: "PayPay", mark: "P", brand: "#FF0033", ink: "#ffffff" },
+      { id: "applepay", label: "Apple Pay", mark: "AP", brand: "#111111", ink: "#ffffff" },
+      { id: "card", label: "クレジットカード", mark: "💳", brand: "#5c6670", ink: "#ffffff" }
+    ],
+    payTestNote: "テスト決済モード・実際の請求はありません",
+    paySubmit: "支払って鑑定を見る",
+    payProcessing: "決済処理中…",
+    payCancel: "キャンセル",
+    payClose: "決済画面を閉じる",
+    payDoneToast: "お支払い完了！5段階の深層レポートを開きました。",
     sharePreviewTitle: "📋 シェア用テキスト（長押しでコピー）",
-    upsellTitle: "✨ 100円 深層鑑定サンプルレポート",
-    upsellPill: "サンプル",
-    upsellNote: "※ 実際の有料版では、月別の大運・歳運、相性・進路・金運のQ&Aまで含む完全版レポートをお届けします。",
+    upsellTitle: "✨ 100円 深層鑑定レポート",
+    upsellPill: "✔ テスト決済完了",
+    upsellNote: "※ テスト決済で開いた全編レポートです。実際のカード請求は発生していません。",
     toastCopy: "シェア回数を+1記録しました！下のテキストを長押しでコピーしてください。",
     toastX: "Xのシェア画面を開きました。シェア回数+1を記録！",
-    toastUpsell: "100円の深層鑑定サンプルを開きました！",
+    toastUpsell: "決済画面を開きました。",
     footer: "※ 本サイトの四柱推命は娯楽としての今日の運勢です。医療・投資などの専門的判断の根拠にはできません。",
     hashtags: "#四柱推命 #今日の運勢",
     shareUrl: SITE_URL + "/?lang=ja",
@@ -777,7 +997,8 @@ const LANGS = {
     }
   }
 };
-const state = { lang: "ko", result: null };
+const state = { lang: "ko", result: null, unlocked: false, payMethod: null, payLoading: false };
+const PAY_LOADING_MS = 520;
 
 function resolveLang() {
   const q = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
@@ -821,6 +1042,10 @@ function applyLang(lang) {
     const v = L[el.dataset.i18nAlt];
     if (typeof v === "string") el.alt = v;
   });
+  document.querySelectorAll("[data-i18n-aria]").forEach(el => {
+    const v = L[el.dataset.i18nAria];
+    if (typeof v === "string") el.setAttribute("aria-label", v);
+  });
 
   const timeSel = document.getElementById("inp-time");
   if (timeSel) {
@@ -847,6 +1072,8 @@ function applyLang(lang) {
     if (!document.getElementById("upsell-preview").classList.contains("hidden")) renderUpsellSample();
     if (!document.getElementById("share-preview").classList.contains("hidden")) renderCopyText(state.result);
   }
+  updateUpsellButton();
+  renderPayModal();
 }
 
 function setLang(lang) {
@@ -1074,13 +1301,135 @@ function renderUpsellSample() {
 }
 
 function openUpsell() {
-  trackEvent("upsell");
-  renderUpsellSample();
-  const box = document.getElementById("upsell-preview");
-  box.classList.remove("hidden");
-  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  showToast(LANGS[state.lang].toastUpsell);
+  if (state.unlocked) {
+    const box = document.getElementById("upsell-preview");
+    renderUpsellSample();
+    box.classList.remove("hidden");
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+  openPayModal();
 }
+
+/* ---------- 테스트 결제 모달 ---------- */
+
+function renderPayLines() {
+  const L = LANGS[state.lang];
+  document.getElementById("pay-lines").innerHTML = L.payItemLines.map(t => `<li>${esc(t)}</li>`).join("");
+}
+
+function renderPayMethods() {
+  const L = LANGS[state.lang];
+  const methods = L.payMethods;
+  if (!methods.some(m => m.id === state.payMethod)) state.payMethod = methods[0].id;
+  document.getElementById("pay-methods").innerHTML = methods.map(m => `
+    <button type="button" class="pay-method" role="radio" aria-checked="${m.id === state.payMethod}" onclick="selectPayMethod('${m.id}')">
+      <span class="pay-brand" style="background:${m.brand};color:${m.ink};">${esc(m.mark)}</span>
+      <span>${esc(m.label)}</span>
+      <span class="pay-check">✔</span>
+    </button>
+  `).join("");
+  document.getElementById("pay-price").textContent = L.payPrice;
+}
+
+function renderPaySubmit() {
+  const L = LANGS[state.lang];
+  const btn = document.getElementById("pay-submit");
+  if (!btn) return;
+  btn.disabled = state.payLoading;
+  btn.innerHTML = state.payLoading
+    ? `<span class="pay-spinner"></span>${esc(L.payProcessing)}`
+    : esc(L.paySubmit);
+}
+
+function renderPayModal() {
+  renderPayLines();
+  renderPayMethods();
+  renderPaySubmit();
+}
+
+function selectPayMethod(id) {
+  state.payMethod = id;
+  renderPayMethods();
+}
+
+function openPayModal() {
+  if (!state.result) return;
+  trackEvent("upsell");
+  state.payLoading = false;
+  state.payMethod = (LANGS[state.lang].payMethods[0] || {}).id;
+  renderPayModal();
+  const el = document.getElementById("pay-modal");
+  el.classList.remove("hidden");
+  el.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  const btn = document.getElementById("pay-submit");
+  if (btn) btn.focus();
+}
+
+function closePayModal() {
+  state.payLoading = false;
+  const el = document.getElementById("pay-modal");
+  if (!el) return;
+  el.classList.add("hidden");
+  el.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+  renderPaySubmit();
+}
+
+function trackPurchase(payload) {
+  try {
+    fetch("/api/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      keepalive: true
+    }).catch(() => {});
+  } catch (e) {}
+}
+
+function submitPayment() {
+  if (state.payLoading) return;
+  state.payLoading = true;
+  renderPaySubmit();
+  setTimeout(() => {
+    const L = LANGS[state.lang];
+    const isJa = state.lang === "ja";
+    trackPurchase({
+      event: "purchase",
+      method: state.payMethod,
+      lang: state.lang,
+      currency: isJa ? "jpy" : "krw",
+      amount: isJa ? 100 : 1000
+    });
+    state.unlocked = true;
+    state.payLoading = false;
+    closePayModal();
+    renderUpsellSample();
+    const box = document.getElementById("upsell-preview");
+    box.classList.remove("hidden");
+    updateUpsellButton();
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+    showToast(L.payDoneToast);
+  }, PAY_LOADING_MS);
+}
+
+function updateUpsellButton() {
+  const btn = document.getElementById("btn-upsell");
+  if (!btn) return;
+  const L = LANGS[state.lang];
+  btn.textContent = state.unlocked ? L.btnUpsellUnlocked : L.btnUpsell;
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !document.getElementById("pay-modal").classList.contains("hidden")) {
+    closePayModal();
+  }
+});
+
+document.getElementById("pay-modal").addEventListener("click", (e) => {
+  if (e.target.id === "pay-modal") closePayModal();
+});
 
 // Initial state: wait for user input before showing the saju result card
 if (!sessionStorage.getItem("saju_visited_once")) {

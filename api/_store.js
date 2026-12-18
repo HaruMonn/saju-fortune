@@ -3,7 +3,9 @@ const DEFAULT_METRICS = {
   saju_readings: 0,
   saju_shares: 0,
   saju_upsell: 0,
+  saju_purchases: 0,
   saju_revenue_krw: 0,
+  saju_revenue_jpy: 0,
   feedback: []
 };
 
@@ -31,14 +33,45 @@ async function redisCmd(cfg, ...args) {
   return data.result;
 }
 
-export async function incrMetric(key, by = 1) {
+async function redisPipeline(cfg, commands) {
+  const res = await fetch(cfg.url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${cfg.token}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(commands)
+  });
+  if (!res.ok) throw new Error(`Redis error ${res.status}`);
+  const data = await res.json();
+  if (!Array.isArray(data)) throw new Error("Redis pipeline error");
+  for (const item of data) {
+    if (item && item.error) throw new Error(`Redis error: ${item.error}`);
+  }
+  return data.map((item) => (item ? item.result : null));
+}
+
+export async function incrMetrics(entries) {
   const cfg = getRedisConfig();
   if (!cfg) {
-    memStore[key] = (Number(memStore[key]) || 0) + by;
-    return { storage: "memory", value: memStore[key] };
+    Object.entries(entries).forEach(([key, by]) => {
+      memStore[key] = (Number(memStore[key]) || 0) + by;
+    });
+    return { storage: "memory", values: entries };
   }
-  const value = await redisCmd(cfg, "HINCRBY", "saju:metrics", key, by);
-  return { storage: "redis", value: Number(value) };
+  const keys = Object.keys(entries);
+  const results = await redisPipeline(
+    cfg,
+    keys.map((key) => ["HINCRBY", "saju:metrics", key, entries[key]])
+  );
+  const values = {};
+  keys.forEach((key, i) => { values[key] = Number(results[i]); });
+  return { storage: "redis", values };
+}
+
+export async function incrMetric(key, by = 1) {
+  const result = await incrMetrics({ [key]: by });
+  return { storage: result.storage, value: result.values[key] };
 }
 
 export async function getMetrics() {
@@ -83,7 +116,9 @@ export async function resetMetrics() {
       saju_readings: 0,
       saju_shares: 0,
       saju_upsell: 0,
-      saju_revenue_krw: 0
+      saju_purchases: 0,
+      saju_revenue_krw: 0,
+      saju_revenue_jpy: 0
     });
     return { storage: "memory" };
   }
