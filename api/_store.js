@@ -34,7 +34,7 @@ async function redisCmd(cfg, ...args) {
 }
 
 async function redisPipeline(cfg, commands) {
-  const res = await fetch(cfg.url, {
+  const res = await fetch(`${cfg.url}/pipeline`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${cfg.token}`,
