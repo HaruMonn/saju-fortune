@@ -1919,6 +1919,44 @@ restoreResult();
 // 포트원 결제 후 redirectUrl 로 돌아온 경우(모바일 등): 검증 후 잠금 해제
 const payReturn = readPayReturn();
 if (payReturn) handlePayReturn(payReturn);
+
+/* ---------- 임시 진단 패널 (?paydebug=1) ---------- */
+if (new URLSearchParams(location.search).get("paydebug") === "1") {
+  const panel = document.createElement("div");
+  panel.style.cssText = "position:fixed;left:8px;bottom:8px;right:8px;max-height:45vh;overflow:auto;background:#fff;border:2px solid #b83b2b;padding:10px;font:12px monospace;z-index:99999;white-space:pre-wrap;";
+  panel.id = "paydebug-panel";
+  panel.textContent = "결제 파라미터 진단";
+  document.body.appendChild(panel);
+  const log = (t) => { panel.textContent += "\n" + t; panel.scrollTop = panel.scrollHeight; };
+  const combos = [
+    { name: "A EASY_PAY 기본", o: { payMethod: "EASY_PAY" } },
+    { name: "B EASY_PAY+TOSSPAY", o: { payMethod: "EASY_PAY", easyPay: { easyPayProvider: "TOSSPAY" } } },
+    { name: "C CARD 기본", o: { payMethod: "CARD" } },
+    { name: "D EASY_PAY+IFRAME", o: { payMethod: "EASY_PAY", windowType: { pc: "IFRAME", mobile: "REDIRECTION" } } },
+    { name: "E EASY_PAY+forceRedirect", o: { payMethod: "EASY_PAY", forceRedirect: true, redirectUrl: location.origin + location.pathname + "?lang=ko" } },
+    { name: "F CARD+KAKAOPAY식(provider만)", o: { payMethod: "CARD", easyPay: { easyPayProvider: "KAKAOPAY" } } }
+  ];
+  combos.forEach((c) => {
+    const b = document.createElement("button");
+    b.textContent = c.name;
+    b.style.cssText = "display:block;width:100%;margin:4px 0;padding:8px;font:12px monospace;";
+    b.onclick = () => {
+      const pid = newPaymentId();
+      const req = Object.assign({ storeId: PORTONE_STORE_ID, channelKey: PORTONE_CHANNEL_KEY, paymentId: pid, orderName: "진단 결제", totalAmount: 1000, currency: "KRW" }, c.o);
+      log("→ " + c.name + " (") ;
+      let done = false;
+      const t = setTimeout(() => { if (!done) { done = true; log("  결과 없음(10초 타임아웃) " + pid); } }, 10000);
+      Promise.resolve(PortOne.requestPayment(req)).then((r) => {
+        if (done) return; done = true; clearTimeout(t);
+        log("  응답: " + JSON.stringify(r) + " " + pid);
+      }).catch((e) => {
+        if (done) return; done = true; clearTimeout(t);
+        log("  실패: " + (e && (e.message || e.code)) + " " + pid);
+      });
+    };
+    panel.appendChild(b);
+  });
+}
 </script>
 </body>
 </html>
