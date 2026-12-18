@@ -470,6 +470,17 @@
     margin-bottom: 6px;
   }
   .pay-methods { display: grid; gap: 8px; margin-bottom: 12px; }
+  .pay-methods.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pay-methods.grid-2 .pay-method { padding: 10px 8px; gap: 6px; font-size: 12.5px; }
+  .pay-methods.grid-2 .pay-brand { width: 20px; height: 20px; font-size: 9px; border-radius: 6px; }
+  .pay-methods.grid-2 .pay-check { font-size: 11px; }
+  .pay-methods.grid-2 .pay-label { min-width: 0; }
+  @media (max-width: 340px) {
+    .pay-methods.grid-2 { gap: 6px; }
+    .pay-methods.grid-2 .pay-method { padding: 8px 6px; gap: 4px; font-size: 11.5px; }
+    .pay-methods.grid-2 .pay-brand { width: 18px; height: 18px; }
+    .pay-methods.grid-2 .pay-check { font-size: 10px; }
+  }
   .pay-method {
     display: flex;
     align-items: center;
@@ -659,7 +670,7 @@
   <footer class="site-footer" data-i18n="footer">※ 본 사주풀이는 재미로 보는 오늘의 운세이며, 의료·투자 등 전문적 판단의 근거로 쓸 수 없습니다.</footer>
 </div>
 
-<!-- 결제 모달: PAYMENT_LINKS 설정 시 외부 결제 페이지로 연결 -->
+<!-- 결제 모달: 포트원 V2 (토스페이먼츠 채널) -->
 <div class="modal-backdrop hidden" id="pay-modal" aria-hidden="true">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pay-title" aria-describedby="pay-sub">
     <button type="button" class="modal-close" onclick="closePayModal()" aria-label="결제창 닫기" data-i18n-aria="payClose">✕</button>
@@ -675,12 +686,15 @@
       </div>
       <ul class="pay-lines" id="pay-lines"></ul>
     </div>
+    <div class="pay-method-label" data-i18n="payMethodsLabel">결제 수단</div>
+    <div class="pay-methods" id="pay-methods" role="radiogroup" aria-label="결제 수단" data-i18n-aria="payMethodsLabel"></div>
     <div class="pay-test-note" id="pay-note"></div>
     <button type="button" class="btn btn-primary" id="pay-submit" onclick="submitPayment()">결제하고 전체 보기</button>
     <button type="button" class="btn btn-secondary" style="margin-top:8px;" onclick="closePayModal()" data-i18n="payCancel">취소</button>
   </div>
 </div>
 
+<script src="https://cdn.portone.io/v2/browser-sdk.js"></script>
 <script>
 const CHEONGAN_HANJA = ["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
 const CHEONGAN_HANGUL = ["갑","을","병","정","무","기","경","신","임","계"];
@@ -767,10 +781,26 @@ const LANGS = {
       "⑤ 청아 도사의 오늘의 1:1 체크리스트"
     ],
     payPrice: "1,000원",
-    payNotReady: "결제 연결 준비 중입니다. 지금은 결제가 되지 않으며, 금액도 청구되지 않습니다.",
-    payGoExternal: "외부 결제 페이지로 이동합니다. 결제 완료 확인 후 전체 리포트가 열립니다.",
-    paySubmit: "결제 페이지로 이동",
+    payMethodsLabel: "결제 수단",
+    payOrderName: "오늘의 사주풀이 · 5단계 심층 리포트",
+    payMethods: [
+      { id: "kakaopay", label: "카카오페이", mark: "K", brand: "#FEE500", ink: "#3c1e1e", payMethod: "EASY_PAY", easyPayProvider: "KAKAOPAY" },
+      { id: "naverpay", label: "네이버페이", mark: "N", brand: "#03C75A", ink: "#ffffff", payMethod: "EASY_PAY", easyPayProvider: "NAVERPAY" },
+      { id: "tosspay", label: "토스페이", mark: "T", brand: "#3182F6", ink: "#ffffff", payMethod: "EASY_PAY", easyPayProvider: "TOSSPAY" },
+      { id: "card", label: "신용/체크카드", mark: "💳", brand: "#5c6670", ink: "#ffffff", payMethod: "CARD" }
+    ],
+    payTestNote: "포트원 · 토스페이먼츠 테스트 연동 · 결제 금액 1,000원",
+    payNotReady: "결제 모듈을 불러오지 못했어요. 잠시 후 새로고침해 주세요.",
+    paySubmit: "결제하고 전체 보기",
     paySubmitNotReady: "결제 준비 중",
+    payProcessing: "결제 처리 중…",
+    payDoneToast: "결제 완료! 5단계 심층 리포트 전체를 열었어요.",
+    payErrPrefix: "결제창 오류: ",
+    payErrNotPaid: "결제가 완료되지 않았어요. 리포트는 열리지 않았습니다.",
+    payErrAmount: "결제 금액이 상품 금액(1,000원)과 달라 리포트를 열지 않았어요.",
+    payErrVerify: "결제는 접수되었지만 서버 검증에 실패했어요. 잠시 후 다시 확인해 주세요.",
+    payErrMissingSecret: "결제창은 열렸지만 서버에 PORTONE_API_SECRET 이 설정되지 않아 검증하지 못했어요.",
+    payReturnChecking: "결제 결과를 확인하고 있어요…",
     payCancel: "취소",
     payClose: "결제창 닫기",
     sharePreviewTitle: "📋 공유용 텍스트",
@@ -941,7 +971,7 @@ const LANGS = {
         CHEONGAN_HANJA[r.todayCg] + JIJI_HANJA[r.todayJj] + "（" + CHEONGAN_KANA[r.todayCg] + "・" + JIJI_KANA[r.todayJj] + "）の日です。" +
         this.todayRelations[r.relation];
     },
-    btnUpsell: "🔒 深層鑑定プレビュー（100円）",
+    btnUpsell: "🔒 深層鑑定プレビュー（₩1,000）",
     btnUpsellUnlocked: "✨ 深層鑑定をすべて見る",
     payPill: "深層鑑定",
     payTitle: "深層鑑定をすべて見る",
@@ -954,21 +984,37 @@ const LANGS = {
       "④ 分野別の詳細戦略",
       "⑤ 青娥導師の今日の1対1チェックリスト"
     ],
-    payPrice: "100円",
-    payNotReady: "決済連携の準備中です。現在はお支払いできず、請求も発生しません。",
-    payGoExternal: "外部の決済ページへ移動します。お支払い完了の確認後に全編が開きます。",
-    paySubmit: "決済ページへ進む",
+    payPrice: "1,000ウォン（₩1,000）",
+    payMethodsLabel: "お支払い方法",
+    payOrderName: "今日の四柱推命・5段階深層レポート",
+    payMethods: [
+      { id: "kakaopay", label: "カカオペイ", mark: "K", brand: "#FEE500", ink: "#3c1e1e", payMethod: "EASY_PAY", easyPayProvider: "KAKAOPAY" },
+      { id: "naverpay", label: "ネイバーペイ", mark: "N", brand: "#03C75A", ink: "#ffffff", payMethod: "EASY_PAY", easyPayProvider: "NAVERPAY" },
+      { id: "tosspay", label: "トスペイ", mark: "T", brand: "#3182F6", ink: "#ffffff", payMethod: "EASY_PAY", easyPayProvider: "TOSSPAY" },
+      { id: "card", label: "クレジットカード", mark: "💳", brand: "#5c6670", ink: "#ffffff", payMethod: "CARD" }
+    ],
+    payTestNote: "ポートワン · トスペイメンツのテスト連携 · 決済は韓国ウォン（₩1,000）",
+    payNotReady: "決済モジュールを読み込めませんでした。後で再読み込みしてください。",
+    paySubmit: "支払って全編を見る",
     paySubmitNotReady: "決済準備中",
+    payProcessing: "決済処理中…",
+    payDoneToast: "お支払い完了！5段階の深層レポート全編を開きました。",
+    payErrPrefix: "決済画面のエラー: ",
+    payErrNotPaid: "決済が完了していないため、レポートは開いていません。",
+    payErrAmount: "決済金額が商品金額（₩1,000）と異なるため、レポートを開きませんでした。",
+    payErrVerify: "決済は受け付けられましたが、サーバー検証に失敗しました。後で再度ご確認ください。",
+    payErrMissingSecret: "決済画面は開きましたが、サーバーに PORTONE_API_SECRET が未設定のため検証できませんでした。",
+    payReturnChecking: "決済結果を確認しています…",
     payCancel: "キャンセル",
     payClose: "決済画面を閉じる",
     sharePreviewTitle: "📋 シェア用テキスト",
-    upsellTitle: "✨ 100円 深層鑑定レポート",
+    upsellTitle: "✨ ₩1,000 深層鑑定レポート",
     upsellPillLocked: "🔒 一部公開",
     upsellPillUnlocked: "✔ 全編公開",
     upsellNoteLocked: "※ ① 生まれ持った気質のみ無料公開中です。②〜⑤はお支払い後に開きます。",
     upsellNoteUnlocked: "※ 全編レポートが開いています。",
     lockOverlay: "🔒 お支払い後に公開",
-    lockBtn: "支払って残りを開く（100円）",
+    lockBtn: "支払って残りを開く（₩1,000）",
     toastCopy: "結果をコピーしました！好きな場所に貼り付けてください。",
     toastCopyFail: "自動コピーに失敗しました。下のテキストを長押しでコピーしてください。",
     toastShare: "シェア画面を開きました。",
@@ -1077,12 +1123,13 @@ const LANGS = {
     }
   }
 };
-/* 결제 설정: 가맹점 결제 링크(토스페이먼츠·카카오페이 등 결제 링크)를 발급받으면
-   아래에 URL을 넣으세요. 비어 있으면 결제 버튼은 "준비 중"으로 표시되고
-   어떤 금액도 청구되지 않습니다. 결제 완료 후 전체 리포트를 여는 처리는
-   결제 대행사의 웹훅/검증 API 연동이 필요합니다. */
-const PAYMENT_LINKS = { ko: "", ja: "" };
-const state = { lang: "ko", result: null, unlocked: false };
+/* ---------- 포트원 V2(토스페이먼츠) 결제 설정 ---------- */
+const PORTONE_STORE_ID = "store-36cd8904-4eac-4412-a4c9-64d59094fb68";
+const PORTONE_CHANNEL_KEY = "channel-key-53234a37-875c-4077-95df-a62a69ca1a38";
+const PAY_AMOUNT = 1000;      // 토스페이먼츠 국내 채널은 KRW 결제만 지원
+const PAY_CURRENCY = "KRW";
+const PAY_PENDING_KEY = "saju_pending_pay";
+const state = { lang: "ko", result: null, unlocked: false, payMethod: null, payLoading: false };
 
 function resolveLang() {
   const q = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
@@ -1571,10 +1618,43 @@ function openUpsell() {
   showToast(LANGS[state.lang].toastUpsell);
 }
 
-/* ---------- 결제 모달 ---------- */
+/* ---------- 결제 모달 (포트원 · 토스페이먼츠) ---------- */
 
-function paymentLink() {
-  return (PAYMENT_LINKS[state.lang] || "").trim();
+function payMethodList() {
+  const L = LANGS[state.lang];
+  return L.payMethods || [];
+}
+
+function renderPayMethods() {
+  const L = LANGS[state.lang];
+  const methods = payMethodList();
+  if (!methods.some(m => m.id === state.payMethod)) state.payMethod = (methods[0] || {}).id;
+  const box = document.getElementById("pay-methods");
+  if (!box) return;
+  box.classList.toggle("grid-2", methods.length === 4);
+  box.innerHTML = methods.map(m => `
+    <button type="button" class="pay-method" role="radio" aria-checked="${m.id === state.payMethod}" onclick="selectPayMethod('${m.id}')">
+      <span class="pay-brand" style="background:${m.brand};color:${m.ink};">${esc(m.mark)}</span>
+      <span class="pay-label">${esc(m.label)}</span>
+      <span class="pay-check">✔</span>
+    </button>
+  `).join("");
+}
+
+function selectPayMethod(id) {
+  if (state.payLoading) return;
+  state.payMethod = id;
+  renderPayMethods();
+}
+
+function renderPaySubmit() {
+  const L = LANGS[state.lang];
+  const btn = document.getElementById("pay-submit");
+  if (!btn) return;
+  btn.disabled = state.payLoading;
+  btn.innerHTML = state.payLoading
+    ? `<span class="pay-spinner"></span>${esc(L.payProcessing)}`
+    : esc(L.paySubmit);
 }
 
 function renderPayModal() {
@@ -1582,37 +1662,210 @@ function renderPayModal() {
   document.getElementById("pay-lines").innerHTML =
     L.payItemLines.map(t => `<li>${esc(t)}</li>`).join("");
   document.getElementById("pay-price").textContent = L.payPrice;
-  const ready = !!paymentLink();
-  document.getElementById("pay-note").textContent = ready ? L.payGoExternal : L.payNotReady;
-  const btn = document.getElementById("pay-submit");
-  btn.disabled = !ready;
-  btn.textContent = ready ? L.paySubmit : L.paySubmitNotReady;
+  document.getElementById("pay-note").textContent = L.payTestNote;
+  renderPayMethods();
+  renderPaySubmit();
 }
 
 function openPayModal() {
   if (!state.result) return;
   trackEvent("upsell");
+  state.payLoading = false;
+  state.payMethod = (payMethodList()[0] || {}).id;
   renderPayModal();
   const el = document.getElementById("pay-modal");
   el.classList.remove("hidden");
   el.setAttribute("aria-hidden", "false");
   document.body.style.overflow = "hidden";
+  const btn = document.getElementById("pay-submit");
+  if (btn) btn.focus();
 }
 
 function closePayModal() {
+  state.payLoading = false;
   const el = document.getElementById("pay-modal");
   if (!el) return;
   el.classList.add("hidden");
   el.setAttribute("aria-hidden", "true");
   document.body.style.overflow = "";
+  renderPaySubmit();
+}
+
+/* ---------- 포트원 결제 호출 ---------- */
+
+function newPaymentId() {
+  let head = "";
+  try {
+    head = (crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(16) + Math.random().toString(16).slice(2)));
+  } catch (e) {
+    head = Date.now().toString(16) + Math.random().toString(16).slice(2);
+  }
+  return ("saju-" + String(head).replace(/[^a-zA-Z0-9]/g, "")).slice(0, 64);
+}
+
+function payRedirectUrl() {
+  return location.origin + location.pathname + "?lang=" + state.lang;
+}
+
+function savePendingPayment(paymentId, methodId) {
+  try {
+    localStorage.setItem(PAY_PENDING_KEY, JSON.stringify({
+      paymentId,
+      method: methodId,
+      lang: state.lang,
+      name: document.getElementById("inp-name").value || "",
+      date: document.getElementById("inp-date").value || "",
+      time: document.getElementById("inp-time").value,
+      focus: document.getElementById("inp-focus").value
+    }));
+  } catch (e) {}
+}
+
+function clearPendingPayment() {
+  try { localStorage.removeItem(PAY_PENDING_KEY); } catch (e) {}
+}
+
+// 서버(포트원 단건 조회) 검증을 통과한 경우에만 리포트를 연다.
+async function finishVerifiedPayment(paymentId) {
+  const L = LANGS[state.lang];
+  let data = null;
+  try {
+    const res = await fetch("/api/payment-verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ paymentId })
+    });
+    data = await res.json().catch(() => null);
+  } catch (e) {
+    data = null;
+  }
+  state.payLoading = false;
+  renderPaySubmit();
+
+  if (data && data.ok) {
+    clearPendingPayment();
+    unlockReport(L.payDoneToast);
+    return true;
+  }
+
+  const reason = data && data.reason;
+  if (reason === "missing_secret") showToast(L.payErrMissingSecret);
+  else if (reason === "not_paid") showToast(L.payErrNotPaid);
+  else if (reason === "amount_mismatch") showToast(L.payErrAmount);
+  else showToast(L.payErrVerify);
+  return false;
+}
+
+function unlockReport(toastMsg) {
+  state.unlocked = true;
+  persistResult();
+  closePayModal();
+  renderUpsellSample();
+  const box = document.getElementById("upsell-preview");
+  box.classList.remove("hidden");
+  updateUpsellButton();
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (toastMsg) showToast(toastMsg);
 }
 
 function submitPayment() {
-  const link = paymentLink();
-  if (!link) return; // 결제 미연결 상태에서는 아무것도 청구·해제하지 않음
+  if (state.payLoading) return;
+  const L = LANGS[state.lang];
+  const methods = payMethodList();
+  const method = methods.find(m => m.id === state.payMethod) || methods[0];
+  if (!method) return;
+
+  // 결제 모듈을 불러오지 못한 경우(차단·오프라인)에는 아무 것도 청구하지 않는다.
+  if (typeof PortOne === "undefined" || !PortOne || typeof PortOne.requestPayment !== "function") {
+    showToast(L.payNotReady);
+    return;
+  }
+
+  const paymentId = newPaymentId();
+  state.payLoading = true;
+  renderPaySubmit();
   persistResult();
-  window.open(link, "_blank", "noopener,noreferrer");
-  closePayModal();
+  savePendingPayment(paymentId, method.id);
+
+  const request = {
+    storeId: PORTONE_STORE_ID,
+    channelKey: PORTONE_CHANNEL_KEY,
+    paymentId,
+    orderName: L.payOrderName,
+    totalAmount: PAY_AMOUNT,
+    currency: PAY_CURRENCY,
+    payMethod: method.payMethod,
+    // 토스페이먼츠는 PC=IFRAME, 모바일=REDIRECTION 만 지원한다.
+    windowType: { pc: "IFRAME", mobile: "REDIRECTION" },
+    redirectUrl: payRedirectUrl()
+  };
+  if (method.easyPayProvider) request.easyPay = { easyPayProvider: method.easyPayProvider };
+
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile|SamsungBrowser/i.test(navigator.userAgent || "");
+
+  Promise.resolve(PortOne.requestPayment(request)).then((response) => {
+    if (response && response.code) {
+      state.payLoading = false;
+      renderPaySubmit();
+      showToast(L.payErrPrefix + (response.message || response.code));
+      return;
+    }
+    if (isMobile) return; // 모바일은 redirectUrl 복귀로 결과를 받는다
+    if (response && response.paymentId) finishVerifiedPayment(response.paymentId);
+  }).catch((err) => {
+    state.payLoading = false;
+    renderPaySubmit();
+    showToast(L.payErrPrefix + (err && err.message ? err.message : ""));
+  });
+}
+
+/* ---------- 모바일 리다이렉트 복귀 처리 ---------- */
+
+function readPayReturn() {
+  const q = new URLSearchParams(location.search);
+  const paymentId = q.get("paymentId");
+  if (!paymentId) return null;
+  return {
+    paymentId,
+    code: q.get("code") || "",
+    message: q.get("message") || q.get("pgMessage") || ""
+  };
+}
+
+function clearPayQuery() {
+  try { history.replaceState({}, "", location.pathname + "?lang=" + state.lang); } catch (e) {}
+}
+
+async function handlePayReturn(ret) {
+  const L = LANGS[state.lang];
+  let pending = null;
+  try { pending = JSON.parse(localStorage.getItem(PAY_PENDING_KEY) || "null"); } catch (e) {}
+
+  // 결제 전 입력값 복원 (redirectUrl 복귀 시 페이지 상태가 날아가므로)
+  if (pending && pending.date) {
+    if (pending.name) document.getElementById("inp-name").value = pending.name;
+    document.getElementById("inp-date").value = pending.date;
+    document.getElementById("inp-time").value = String(pending.time);
+    document.getElementById("inp-focus").value = pending.focus || "all";
+    if (pending.method) state.payMethod = pending.method;
+    runSaju(false);
+  }
+
+  clearPayQuery();
+
+  if (ret.code) {
+    clearPendingPayment();
+    showToast(L.payErrPrefix + (ret.message || ret.code));
+    return;
+  }
+
+  if (!pending || pending.paymentId !== ret.paymentId) {
+    showToast(L.payErrVerify);
+    return;
+  }
+
+  showToast(L.payReturnChecking);
+  await finishVerifiedPayment(ret.paymentId);
 }
 
 function updateUpsellButton() {
@@ -1639,6 +1892,10 @@ if (!sessionStorage.getItem("saju_visited_once")) {
 }
 applyLang(resolveLang());
 restoreResult();
+
+// 포트원 결제 후 redirectUrl 로 돌아온 경우(모바일 등): 검증 후 잠금 해제
+const payReturn = readPayReturn();
+if (payReturn) handlePayReturn(payReturn);
 </script>
 </body>
 </html>

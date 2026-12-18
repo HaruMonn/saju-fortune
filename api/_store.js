@@ -108,6 +108,21 @@ export async function addFeedback(entry) {
   return { storage: "redis", feedback: metrics.feedback };
 }
 
+// 결제 1건을 한 번만 집계하기 위한 표식. 처음 기록하는 결제면 first: true 를 돌려준다.
+export async function claimPaymentOnce(paymentId) {
+  const key = `saju:paid:${paymentId}`;
+  const cfg = getRedisConfig();
+  if (!cfg) {
+    const seen = globalThis.__sajuPaidIds || new Set();
+    globalThis.__sajuPaidIds = seen;
+    if (seen.has(key)) return { storage: "memory", first: false };
+    seen.add(key);
+    return { storage: "memory", first: true };
+  }
+  const result = await redisCmd(cfg, "SET", key, "1", "NX", "EX", 60 * 60 * 24 * 365);
+  return { storage: "redis", first: result === "OK" };
+}
+
 export async function resetMetrics() {
   const cfg = getRedisConfig();
   if (!cfg) {
